@@ -59,7 +59,7 @@ module VCAP::CloudController
     end
 
     def mutex
-      @mutes ||= Mutex.new
+      @mutex ||= Mutex.new
     end
   end
 end
