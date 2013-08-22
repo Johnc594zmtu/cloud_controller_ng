@@ -1,177 +1,50 @@
 require 'spec_helper'
 
 module VCAP::CloudController::Models
-  describe TaskAccess do
+  describe TaskAccess, type: :access do
     subject(:access) { TaskAccess.new(double(:context, user: user, roles: roles)) }
     let(:user) { VCAP::CloudController::Models::User.make }
     let(:roles) { double(:roles, :admin? => false, :none? => false, :present? => true) }
     let(:org) { VCAP::CloudController::Models::Organization.make }
     let(:space) { VCAP::CloudController::Models::Space.make(:organization => org) }
     let(:app) { VCAP::CloudController::Models::App.make(:space => space) }
-    let(:task) { VCAP::CloudController::Models::Task.make(:app => app) }
+    let(:object) { VCAP::CloudController::Models::Task.make(:app => app) }
 
-    describe 'create?' do
-      context 'for a cloud foundry admin' do
-        before { roles.stub(:admin?).and_return(true) }
-        it { should be_able_to :create, task }
+    it_should_behave_like :admin_full_access
+
+    context 'space developer' do
+      before do
+        org.add_user(user)
+        space.add_developer(user)
       end
 
-      context 'for an org user' do
-        before { org.add_user(user) }
-        it { should_not be_able_to :create, task }
-      end
-
-      context 'for an organization manager' do
-        before { org.add_manager(user) }
-        it { should_not be_able_to :create, task }
-      end
-
-      context 'for a space manager' do
-        before do
-          org.add_user(user)
-          space.add_manager(user)
-        end
-        it { should_not be_able_to :create, task }
-      end
-
-      context 'for a space developer' do
-        before do
-          org.add_user(user)
-          space.add_developer(user)
-        end
-        it { should be_able_to :create, task }
-      end
-
-      context 'for a space auditor' do
-        before do
-          org.add_user(user)
-          space.add_auditor(user)
-        end
-        it { should_not be_able_to :create, task }
-      end
+      it_behaves_like :full_access
     end
 
-    describe 'read?' do
-      context 'for a cloud foundry admin' do
-        before { roles.stub(:admin?).and_return(true) }
-        it { should be_able_to :read, task }
-      end
-
-      context 'for an org user' do
-        before { org.add_user(user) }
-        it { should_not be_able_to :read, task }
-      end
-
-      context 'for an organization manager' do
-        before { org.add_manager(user) }
-        it { should be_able_to :read, task }
-      end
-
-      context 'for a space manager' do
-        before do
-          org.add_user(user)
-          space.add_manager(user)
-        end
-        it { should be_able_to :read, task }
-      end
-
-      context 'for a space developer' do
-        before do
-          org.add_user(user)
-          space.add_developer(user)
-        end
-        it { should be_able_to :read, task }
-      end
-
-      context 'for a space auditor' do
-        before do
-          org.add_user(user)
-          space.add_auditor(user)
-        end
-        it { should be_able_to :read, task }
-      end
+    context 'organization user' do
+      before { org.add_user(user) }
+      it_behaves_like :no_access
     end
 
-    describe 'update?' do
-      context 'for a cloud foundry admin' do
-        before { roles.stub(:admin?).and_return(true) }
-        it { should be_able_to :update, task }
-      end
-
-      context 'for an org user' do
-        before { org.add_user(user) }
-        it { should_not be_able_to :update, task }
-      end
-
-      context 'for an organization manager' do
-        before { org.add_manager(user) }
-        it { should_not be_able_to :update, task }
-      end
-
-      context 'for a space manager' do
-        before do
-          org.add_user(user)
-          space.add_manager(user)
-        end
-        it { should_not be_able_to :update, task }
-      end
-
-      context 'for a space developer' do
-        before do
-          org.add_user(user)
-          space.add_developer(user)
-        end
-        it { should be_able_to :update, task }
-      end
-
-      context 'for a space auditor' do
-        before do
-          org.add_user(user)
-          space.add_auditor(user)
-        end
-        it { should_not be_able_to :update, task }
-      end
+    context 'organization manager' do
+      before { org.add_manager(user) }
+      it_behaves_like :read_only
     end
 
-    describe 'delete?' do
-      context 'for a cloud foundry admin' do
-        before { roles.stub(:admin?).and_return(true) }
-        it { should be_able_to :delete, task }
+    context 'space manager' do
+      before do
+        org.add_user(user)
+        space.add_manager(user)
       end
+      it_behaves_like :read_only
+    end
 
-      context 'for an org user' do
-        before { org.add_user(user) }
-        it { should_not be_able_to :delete, task }
+    context 'space auditor' do
+      before do
+        org.add_user(user)
+        space.add_auditor(user)
       end
-
-      context 'for an organization manager' do
-        before { org.add_manager(user) }
-        it { should_not be_able_to :delete, task }
-      end
-
-      context 'for a space manager' do
-        before do
-          org.add_user(user)
-          space.add_manager(user)
-        end
-        it { should_not be_able_to :delete, task }
-      end
-
-      context 'for a space developer' do
-        before do
-          org.add_user(user)
-          space.add_developer(user)
-        end
-        it { should be_able_to :delete, task }
-      end
-
-      context 'for a space auditor' do
-        before do
-          org.add_user(user)
-          space.add_auditor(user)
-        end
-        it { should_not be_able_to :delete, task }
-      end
+      it_behaves_like :read_only
     end
   end
 end
