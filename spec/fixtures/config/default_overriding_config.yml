@@ -119,3 +119,9 @@ allowed_cors_domains:
 - http://caroline.corr
 - http://jim.corr
 - http://sharon.corr
+
+diego:
+  staging: required
+  running: optional
+
+diego_docker: true
