@@ -65,8 +65,9 @@ module VCAP::CloudController
     let(:app_2_api_response) { generate_hm_api_response(app2, [{ index: 0, state: "RUNNING" }]) }
 
     let(:hm9000_url) { "http://myuser:mypass@some-hm9000-api:9492" }
+    let(:legacy_client) { double(:legacy_client) }
 
-    subject(:hm9000_client) { VCAP::CloudController::Dea::HM9000::Client.new(hm9000_config) }
+    subject(:hm9000_client) { VCAP::CloudController::Dea::HM9000::Client.new(legacy_client, hm9000_config) }
 
     describe "healthy_instances" do
       context "with a single desired and running instance" do
@@ -243,6 +244,43 @@ module VCAP::CloudController
           expect(flapping_indices).to have(2).items
           expect(flapping_indices).to include({ "index" => 0, "since" => 1234567 })
           expect(flapping_indices).to include({ "index" => 2, "since" => 1234567 })
+        end
+      end
+    end
+
+    context "when the hm9000 http api is not present" do
+      before { stub_request(:post, "#{hm9000_url}/bulk_app_state").to_return(status: 404) }
+      let(:legacy_return_value) { double(:legacy_return_value) }
+
+      describe "healthy_instances" do
+        it "calls through the legacy nats client" do
+          allow(legacy_client).to receive(:healthy_instances).with(app0).and_return(legacy_return_value)
+          actual_return_value = hm9000_client.healthy_instances(app0)
+          expect(actual_return_value).to eq(legacy_return_value)
+        end
+      end
+
+      describe "healthy_instances_bulk" do
+        it "calls through the legacy nats client" do
+          allow(legacy_client).to receive(:healthy_instances_bulk).with([app0]).and_return(legacy_return_value)
+          actual_return_value = hm9000_client.healthy_instances_bulk([app0])
+          expect(actual_return_value).to eq(legacy_return_value)
+        end
+      end
+
+      describe "find_crashes" do
+        it "calls through the legacy nats client" do
+          allow(legacy_client).to receive(:find_crashes).with(app0).and_return(legacy_return_value)
+          actual_return_value = hm9000_client.find_crashes(app0)
+          expect(actual_return_value).to eq(legacy_return_value)
+        end
+      end
+
+      describe "find_flapping_indices" do
+        it "calls through the legacy nats client" do
+          allow(legacy_client).to receive(:find_flapping_indices).with(app0).and_return(legacy_return_value)
+          actual_return_value = hm9000_client.find_flapping_indices(app0)
+          expect(actual_return_value).to eq(legacy_return_value)
         end
       end
     end

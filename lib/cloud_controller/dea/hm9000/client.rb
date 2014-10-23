@@ -4,13 +4,17 @@ module VCAP::CloudController
   module Dea
     module HM9000
       class Client
+        class UseDeprecatedNATSClient < StandardError; end
 
-        def initialize(config)
+        def initialize(legacy_client, config)
+          @legacy_client = legacy_client
           @config = config
         end
 
         def healthy_instances(app)
           healthy_instance_count(app, app_state_request(app))
+        rescue UseDeprecatedNATSClient
+          @legacy_client.healthy_instances(app)
         end
 
         def healthy_instances_bulk(apps)
@@ -20,6 +24,8 @@ module VCAP::CloudController
           apps.each_with_object({}) do |app, result|
             result[app.guid] = healthy_instance_count(app, response[app.guid])
           end
+        rescue UseDeprecatedNATSClient
+          @legacy_client.healthy_instances_bulk(apps)
         end
 
         def find_crashes(app)
@@ -31,6 +37,8 @@ module VCAP::CloudController
               result << {"instance" => instance["instance"], "since" => instance["state_timestamp"]}
             end
           end
+        rescue UseDeprecatedNATSClient
+          @legacy_client.find_crashes(app)
         end
 
         def find_flapping_indices(app)
@@ -42,6 +50,8 @@ module VCAP::CloudController
               result << {"index" => crash_count["instance_index"], "since" => crash_count["created_at"]}
             end
           end
+        rescue UseDeprecatedNATSClient
+          @legacy_client.find_flapping_indices(app)
         end
 
         private
@@ -74,6 +84,7 @@ module VCAP::CloudController
           logger.info("requesting bulk_app_state", message: message)
 
           response = post_bulk_app_state(message.to_json)
+          raise UseDeprecatedNATSClient if response.status == 404
 
           return {} unless response.ok?
 
