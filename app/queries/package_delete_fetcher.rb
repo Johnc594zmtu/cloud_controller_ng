@@ -5,7 +5,7 @@ module VCAP::CloudController
     end
 
     def fetch(package_guid)
-      dataset.where(:"#{PackageModel.table_name}__guid" => package_guid).first
+      dataset.where(:"#{PackageModel.table_name}__guid" => package_guid)
     end
 
     private

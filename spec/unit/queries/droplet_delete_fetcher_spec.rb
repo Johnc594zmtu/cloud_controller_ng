@@ -17,7 +17,7 @@ module VCAP::CloudController
         let(:admin) { true }
 
         it 'returns the droplet, nothing else' do
-          expect(droplet_delete_fetcher.fetch(droplet.guid)).to eq(droplet)
+          expect(droplet_delete_fetcher.fetch(droplet.guid)).to include(droplet)
         end
       end
 
@@ -30,7 +30,7 @@ module VCAP::CloudController
         end
 
         it 'returns nil' do
-          expect(droplet_delete_fetcher.fetch(droplet.guid)).to be_nil
+          expect(droplet_delete_fetcher.fetch(droplet.guid)).to be_empty
         end
       end
 
@@ -41,13 +41,13 @@ module VCAP::CloudController
         end
 
         it 'returns the droplet, nothing else' do
-          expect(droplet_delete_fetcher.fetch(droplet.guid)).to eq(droplet)
+          expect(droplet_delete_fetcher.fetch(droplet.guid)).to include(droplet)
         end
       end
 
       context 'when the user does not have access to deleting droplets' do
         it 'returns nothing' do
-          expect(droplet_delete_fetcher.fetch(droplet.guid)).to be_nil
+          expect(droplet_delete_fetcher.fetch(droplet.guid)).to be_empty
         end
       end
     end
