@@ -13,7 +13,6 @@ module VCAP::CloudController
     private
 
     def paginate(dataset, pagination_options)
-      dataset = dataset.eager(:space)
       SequelPaginator.new.get_page(dataset, pagination_options)
     end
   end
