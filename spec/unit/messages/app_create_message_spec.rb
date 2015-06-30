@@ -4,7 +4,16 @@ require 'messages/app_create_message'
 module VCAP::CloudController
   describe AppCreateMessage do
     describe '.create_from_http_request' do
-      let(:body) { { 'name' => 'some-name', 'space_guid' => 'some-guid', 'environment_variables' => { 'ENVVAR' => 'env-val' } } }
+      let(:body) {
+        {
+          'name' => 'some-name',
+          'space_guid' => 'some-guid',
+          'buildpack' => 'some-buildpack',
+          'environment_variables' => {
+            'ENVVAR' => 'env-val'
+          }
+        }
+      }
 
       it 'returns the correct AppCreateMessage' do
         message = AppCreateMessage.create_from_http_request(body)
@@ -12,6 +21,7 @@ module VCAP::CloudController
         expect(message).to be_a(AppCreateMessage)
         expect(message.name).to eq('some-name')
         expect(message.space_guid).to eq('some-guid')
+        expect(message.buildpack).to eq('some-buildpack')
         expect(message.environment_variables).to eq({ 'ENVVAR' => 'env-val' })
       end
 
@@ -20,6 +30,7 @@ module VCAP::CloudController
 
         expect(message.requested?(:name)).to be_truthy
         expect(message.requested?(:space_guid)).to be_truthy
+        expect(message.requested?(:buildpack)).to be_truthy
         expect(message.requested?(:environment_variables)).to be_truthy
       end
     end
@@ -66,6 +77,17 @@ module VCAP::CloudController
 
           expect(message).not_to be_valid
           expect(message.errors_on(:environment_variables)[0]).to include('must be a hash')
+        end
+      end
+
+      context 'when a buildpack is not a string' do
+        let(:params) { { buildpack: 45 } }
+
+        it 'is not valid' do
+          message = AppCreateMessage.new(params)
+
+          expect(message).not_to be_valid
+          expect(message.errors_on(:buildpack)).to include('must be a string')
         end
       end
     end
