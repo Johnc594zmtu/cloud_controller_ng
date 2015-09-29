@@ -15,7 +15,7 @@ module VCAP::CloudController
       super(params.symbolize_keys)
     end
 
-    def self.from_params params
+    def self.from_params(params)
       opts = params.dup
       new(opts.symbolize_keys)
     end
