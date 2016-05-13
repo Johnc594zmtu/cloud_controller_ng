@@ -59,14 +59,8 @@
 
     <p class="method-list-item-description">The time with zone when the app was created.</p>
   </li>
-  <li class="method-list-item">
-    <h4 class="method-list-item-label">
-      updated_at
-      <span class="method-list-item-type">datetime</span>
-    </h4>
 
-    <p class="method-list-item-description">The time with zone with the app was last updated.</p>
-  </li>
+  <%= content_for :updated_at %>
   <li class="method-list-item">
     <h4 class="method-list-item-label">
       links
