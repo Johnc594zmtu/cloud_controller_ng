@@ -42,12 +42,15 @@ module VCAP::CloudController
         end
 
         def cached_dependencies
-          lifecycle_bundle_key = "buildpack/#{lifecycle_stack}".to_sym
           [::Diego::Bbs::Models::CachedDependency.new(
             from: LifecycleBundleUriGenerator.uri(config[:diego][:lifecycle_bundles][lifecycle_bundle_key]),
             to: '/tmp/lifecycle',
             cache_key: "buildpack-#{lifecycle_stack}-lifecycle",
           )]
+        end
+
+        def lifecycle_bundle_key
+          "buildpack/#{lifecycle_stack}".to_sym
         end
 
         private
