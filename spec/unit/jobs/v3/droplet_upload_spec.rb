@@ -121,7 +121,6 @@ module VCAP::CloudController
           context 'if the file is missing' do
             before do
               FileUtils.rm_f(local_file)
-              # allow(CloudController::DropletUploader).to receive(:new).and_raise(RuntimeError, 'File not found')
               worker.work_off 1
             end
 
