@@ -6,10 +6,6 @@ module VCAP::CloudController
 
     attr_accessor(*ALLOWED_KEYS)
 
-    def initialize(params={})
-      super(params)
-    end
-
     def self.data_requested?
       @data_requested ||= proc { |a| a.requested?(:data) }
     end
