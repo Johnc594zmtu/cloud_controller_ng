@@ -1,0 +1,41 @@
+### Get an organization
+
+```
+Example Request
+```
+
+```shell
+curl "https://api.example.org/v3/organizations/[guid]" \
+  -X GET \
+  -H "Authorization: bearer [token]" \
+   }'
+```
+
+```
+Example Response
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+<%= yield_content :organization, '/v3/organizations/:guid' %>
+```
+
+This endpoint retrieves the specified organization object.
+
+#### Definition
+`GET /v3/organizations/:guid`
+
+#### Permitted Roles
+ |
+--- | ---
+Admin	|
+Space Developer	|
+Read-Only Admin	|
+Global Auditor	|
+Space Manager	|
+Space Auditor	|
+Org Auditor	|
+Org Billing Manager	|
+Org Manager	|
