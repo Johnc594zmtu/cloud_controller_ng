@@ -7,9 +7,7 @@ module VCAP::CloudController
     validates_with NoAdditionalKeysValidator
 
     validates :name, presence: true, string: true
-    validates :command, presence: true, string: true, length: {
-      maximum: 4096
-    }
+    validates :command, presence: true, string: true
     validates :process_types, array: true, length: {
       minimum: 1,
       too_short: 'must have at least %{count} process_type'
