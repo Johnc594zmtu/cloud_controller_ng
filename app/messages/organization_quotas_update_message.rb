@@ -68,7 +68,7 @@ module VCAP::CloudController
     end
 
     def routes_limits_message
-      @routes_limits_message ||= RoutesLimitsMessage.new(routes&.deep_symbolize_keys)
+      @routes_limits_message ||= QuotasRoutesMessage.new(routes&.deep_symbolize_keys)
     end
 
     # domains validations
@@ -83,20 +83,6 @@ module VCAP::CloudController
     def domains_limits_message
       @domains_limits_message ||= DomainsLimitsMessage.new(domains&.deep_symbolize_keys)
     end
-  end
-
-  class RoutesLimitsMessage < BaseMessage
-    register_allowed_keys [:total_routes, :total_reserved_ports]
-
-    validates_with NoAdditionalKeysValidator
-
-    validates :total_routes,
-      numericality: { only_integer: true, greater_than_or_equal_to: 0 },
-      allow_nil: true
-
-    validates :total_reserved_ports,
-      numericality: { only_integer: true, greater_than_or_equal_to: 0 },
-      allow_nil: true
   end
 
   class DomainsLimitsMessage < BaseMessage
