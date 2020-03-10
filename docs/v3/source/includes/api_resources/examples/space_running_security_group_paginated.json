@@ -37,13 +37,13 @@
       ],
       "relationships": {
         "staging_spaces": {
+          "data": []
+        },
+        "running_spaces": {
           "data": [
             { "guid": "space-guid-1" },
             { "guid": "space-guid-2" }
           ]
-        },
-        "running_spaces": {
-          "data": []
         }
       },
       "links": {
