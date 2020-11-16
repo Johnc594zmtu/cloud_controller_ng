@@ -14,8 +14,7 @@ module VCAP::CloudController
             another_param: 'epa'
         },
         relationships: {
-          service_instance: { data: { guid: 'some-instance-guid' } },
-          app: { data: { guid: 'some-app-guid' } }
+          service_instance: { data: { guid: 'some-instance-guid' } }
         }
       }
     }
@@ -28,7 +27,6 @@ module VCAP::CloudController
         expect(message.type).to eq('app')
         expect(message.name).to eq('some-name')
         expect(message.service_instance_guid).to eq('some-instance-guid')
-        expect(message.app_guid).to eq('some-app-guid')
         expect(message.parameters).to eq({ some_param: 'very important', another_param: 'epa' })
       end
 
@@ -45,15 +43,15 @@ module VCAP::CloudController
       end
 
       context 'type' do
-        it 'accepts app' do
-          %w{app}.each do |type|
+        it 'accepts app and key' do
+          %w{app key}.each do |type|
             params[:type] = type
             expect(subject.new(params)).to be_valid
           end
         end
 
         it 'is invalid with any other value' do
-          params[:type] = 'key'
+          params[:type] = 'test'
           expect(subject.new(params)).not_to be_valid
         end
       end
@@ -79,24 +77,18 @@ module VCAP::CloudController
 
       describe 'relationships' do
         it 'returns an invalid message when there is no service instance relationship' do
+          params[:relationships][:foo] = {}
           params[:relationships].delete(:service_instance)
 
           expect(message).to_not be_valid
           expect(message.errors.full_messages).to include("Relationships Service instance can't be blank")
         end
 
-        it 'returns an invalid message when there is no app relationship' do
-          params[:relationships].delete(:app)
+        it 'returns an invalid message when there is relationship object is empty' do
+          params[:relationships].delete(:service_instance)
 
           expect(message).to_not be_valid
-          expect(message.errors.full_messages).to include("Relationships App can't be blank")
-        end
-
-        it 'returns an invalid message when there is invalid relationships' do
-          params[:relationships][:foo] = {}
-
-          expect(message).to_not be_valid
-          expect(message.errors.full_messages).to include("Relationships Unknown field(s): 'foo'")
+          expect(message.errors.full_messages).to include("Relationships 'relationships' must include one or more valid relationships")
         end
       end
     end
