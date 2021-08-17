@@ -19,7 +19,7 @@ module VCAP::CloudController
       crash_payload['version'] = Diego::ProcessGuid.cc_process_version(process_guid)
 
       Repositories::ProcessEventRepository.record_crash(process, crash_payload)
-      Repositories::AppEventRepository.new.create_app_exit_event(process, crash_payload)
+      Repositories::AppEventRepository.new.create_app_crash_event(process, crash_payload)
     end
 
     private
