@@ -1,4 +1,4 @@
-### List space users
+### List users for a space
 
 ```
 Example Request
@@ -21,7 +21,7 @@ Content-Type: application/json
 <%= yield_content :paginated_list_of_users, '/v3/spaces/:guid/users' %>
 ```
 
-Retrieve all space users that the current user can see.
+Retrieve all users with a role in the specified space.
 
 #### Definition
 `GET /v3/spaces/:guid/users`
