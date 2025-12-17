@@ -106,7 +106,7 @@ GEM
     base64 (0.3.0)
     beefcake (1.0.0)
     benchmark (0.4.1)
-    bigdecimal (3.2.3)
+    bigdecimal (3.3.1)
     bit-struct (0.17)
     builder (3.3.0)
     byebug (12.0.0)
@@ -525,7 +525,7 @@ GEM
     securerandom (0.4.1)
     sequel (5.96.0)
       bigdecimal
-    sequel_pg (1.17.2)
+    sequel_pg (1.18.1)
       pg (>= 0.18.0, != 1.2.0)
       sequel (>= 4.38.0)
     sexp_processor (4.7.0)
